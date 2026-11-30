@@ -29,7 +29,15 @@ df_close = pd.DataFrame({
 print("Missing values:")
 print(df_close.isna().sum())
 
-df_close = df_close.ffill().dropna()
+non_trading_dates = pd.to_datetime([
+    "2026-05-25",
+    "2026-09-07"
+])
+
+df_close = df_close.drop(index=non_trading_dates,errors="ignore")
+
+if df_close.isna().any().any():
+    raise ValueError("Unexpected missing market data")
 
 df_close.to_csv(close_path)
 
